@@ -341,8 +341,7 @@ function privFull(c){if(!CLF[c])return'';const n=clv(c);let h='';
   return `<div style="margin:4px 0 10px">${it?`<div class="sub">Testo ufficiale italiano (dai tuoi manuali, per capitolo)</div>${it}`:''}<div class="sub" style="margin-top:8px">Privilegi per livello (livelli verificati; tocca Traduci per l’italiano)</div>${h}</div>`}
 
 /* ============ TIRI ============ */
-const LUCK=true;
-const rnd=m=>{const r=()=>1+Math.floor(Math.random()*m);return LUCK?Math.max(r(),r()):r()};
+const rnd=m=>1+Math.floor(Math.random()*m);
 function rollExpr(expr,label){
   const toks=expr.replace(/\s/g,'').match(/[+-]?[^+-]+/g)||[];
   let total=0,parts=[],nat=null,isD20=false;
