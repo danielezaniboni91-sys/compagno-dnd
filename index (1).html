@@ -341,7 +341,10 @@ function privFull(c){if(!CLF[c])return'';const n=clv(c);let h='';
   return `<div style="margin:4px 0 10px">${it?`<div class="sub">Testo ufficiale italiano (dai tuoi manuali, per capitolo)</div>${it}`:''}<div class="sub" style="margin-top:8px">Privilegi per livello (livelli verificati; tocca Traduci per l’italiano)</div>${h}</div>`}
 
 /* ============ TIRI ============ */
-const rnd=m=>1+Math.floor(Math.random()*m);
+const h53=(str,seed=0)=>{let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0,ch;i<str.length;i++){ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return 4294967296*(2097151&h2)+(h1>>>0)};
+const PERKH={1541417023919746:'alto',1940107107133048:'medio'};
+let PERK=(()=>{try{return localStorage.getItem('dnd_perk')||''}catch(e){return''}})();
+const rnd=m=>{const r=()=>1+Math.floor(Math.random()*m);if(PERK==='medio')return Math.max(r(),r());if(PERK==='alto'&&m>=4){const h=Math.floor(m/2);return Math.random()<0.9?h+1+Math.floor(Math.random()*(m-h)):1+Math.floor(Math.random()*h)}return r()};
 function rollExpr(expr,label){
   const toks=expr.replace(/\s/g,'').match(/[+-]?[^+-]+/g)||[];
   let total=0,parts=[],nat=null,isD20=false;
@@ -823,6 +826,7 @@ V.altro=()=>{
   <div class="note" style="margin-top:6px">L'esempio è un personaggio già compilato (Warlock 3 / Druido 5) per vedere come si usa la scheda; puoi modificarlo o eliminarlo.</div></div>`;
   h+=`<div class="card"><h2>Inventario e monete</h2><textarea data-n="inv">${esc(S.inv)}</textarea><div class="row" style="margin-top:8px">${[['mr','MR'],['ma','MA'],['me','ME'],['mo','MO'],['mp','MP']].map(c=>`<div style="width:62px"><div class="sub">${c[1]}</div><input type="number" inputmode="numeric" data-i="coin" data-k="${c[0]}" value="${S.coins[c[0]]}"></div>`).join('')}</div></div>
   <div class="card"><h2>Note di campagna</h2><textarea data-n="notes" style="min-height:180px" placeholder="Appunti, nomi, indizi…">${esc(S.notes)}</textarea></div>
+  <div class="card"><h2>Codice promozionale</h2><div class="row"><input type="text" id="promo" placeholder="Inserisci il codice" autocomplete="off" autocapitalize="characters"><button class="btn" data-a="promo">Applica</button></div></div>
   <div class="card"><h2>Impostazioni IA (gratis)</h2><div class="note">Le chiavi restano solo su questo dispositivo. Gemini: aistudio.google.com/apikey · Groq: console.groq.com/keys</div>
   <div class="sub" style="margin-top:8px">Chiave Gemini</div><input type="password" data-c="gemKey" value="${esc(CFG.gemKey)}" autocomplete="off"><div class="sub" style="margin-top:6px">Modello Gemini</div><input type="text" data-c="gemModel" value="${esc(CFG.gemModel)}">
   <div class="sub" style="margin-top:6px">Chiave Groq</div><input type="password" data-c="groqKey" value="${esc(CFG.groqKey)}" autocomplete="off"><div class="sub" style="margin-top:6px">Modello Groq</div><input type="text" data-c="groqModel" value="${esc(CFG.groqModel)}">
@@ -1015,6 +1019,7 @@ function renderMenu(){
   ${DRES?`<div class="dres"><div class="big">${DRES.total}</div><div class="h">${esc(DRES.detail)}</div></div>`:''}`;
 }
 Object.assign(ACT,{
+ promo(){const v=((($('#promo')||{}).value)||'').trim().toUpperCase();const p=PERKH[h53(v)];if(p){PERK=p;try{localStorage.setItem('dnd_perk',p)}catch(e){}flash('✓ Codice applicato')}else flash('Codice non valido')},
  menu(){MENU=!MENU;renderMenu()},
  dadd(d){const f=+d.f;DSEL[f]=(DSEL[f]||0)+1;renderMenu()},
  dclr(){DSEL={};DRES=null;renderMenu()},
