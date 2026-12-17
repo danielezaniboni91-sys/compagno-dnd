@@ -195,7 +195,7 @@ header.top::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:
 @keyframes fxspd{0%,8%{transform:translateY(0)}32%,52%{transform:translateY(52vh)}78%,100%{transform:translateY(0)}}
 .fxbat{position:absolute;left:0;font-size:18px;animation:fxbt 22s linear infinite;opacity:.85}
 @keyframes fxbt{from{transform:translateX(-12vw) translateY(0)}25%{transform:translateX(25vw) translateY(-18px)}50%{transform:translateX(55vw) translateY(10px)}75%{transform:translateX(85vw) translateY(-14px)}to{transform:translateX(112vw) translateY(0)}}
-@media (prefers-reduced-motion:reduce){#fx{display:none}}
+#fx.off{display:none}
 @media print{#fx{display:none}}
 
 #upd{position:fixed;left:10px;right:10px;bottom:74px;z-index:70;background:var(--card2);border:1px solid var(--ac);border-radius:12px;padding:10px 12px;display:flex;gap:8px;align-items:center;box-shadow:0 6px 22px rgba(0,0,0,.5)}#upd .grow{flex:1}
@@ -5161,14 +5161,14 @@ V.altro=()=>{
   <div class="note" style="margin-top:6px">L'esempio è un personaggio già compilato (Warlock 3 / Druido 5) per vedere come si usa la scheda; puoi modificarlo o eliminarlo.</div></div>`;
   h+=`<div class="card"><h2>Inventario e monete</h2><textarea data-n="inv">${esc(S.inv)}</textarea><div class="row" style="margin-top:8px">${[['mr','MR'],['ma','MA'],['me','ME'],['mo','MO'],['mp','MP']].map(c=>`<div style="width:62px"><div class="sub">${c[1]}</div><input type="number" inputmode="numeric" data-i="coin" data-k="${c[0]}" value="${S.coins[c[0]]}"></div>`).join('')}</div></div>
   <div class="card"><h2>Note di campagna</h2><textarea data-n="notes" style="min-height:180px" placeholder="Appunti, nomi, indizi…">${esc(S.notes)}</textarea></div>
-  ${backupCard()}${aspettoCard()}
+  ${aspettoCard()}
   <div class="card"><h2>Codice promozionale</h2><div class="row"><input type="text" id="promo" placeholder="Inserisci il codice" autocomplete="off" autocapitalize="characters"><button class="btn" data-a="promo">Applica</button></div></div>
   <div class="card"><h2>Impostazioni IA (gratis)</h2><div class="note">Le chiavi restano solo su questo dispositivo. Gemini: aistudio.google.com/apikey · Groq: console.groq.com/keys</div>
   <div class="sub" style="margin-top:8px">Chiave Gemini</div><input type="password" data-c="gemKey" value="${esc(CFG.gemKey)}" autocomplete="off"><div class="sub" style="margin-top:6px">Modello Gemini</div><input type="text" data-c="gemModel" value="${esc(CFG.gemModel)}">
   <div class="sub" style="margin-top:6px">Chiave Groq</div><input type="password" data-c="groqKey" value="${esc(CFG.groqKey)}" autocomplete="off"><div class="sub" style="margin-top:6px">Modello Groq</div><input type="text" data-c="groqModel" value="${esc(CFG.groqModel)}">
   <div class="note" style="margin-top:6px">Prova prima Gemini, poi Groq se il primo fallisce. Se vedi errori 404 aggiorna i nomi dei modelli dai siti dei provider.</div></div>
   <div class="card"><h2>Manuali</h2><div class="note">${DBMETA.n?DBMETA.n+' passaggi caricati.':'Nessun manuale importato.'} Importa il file <b>manuali.json</b> (una volta per dispositivo; vale per tutti i personaggi).</div><input type="file" id="fm" accept=".json,application/json" style="margin-top:8px"></div>
-  <div class="card"><h2>Backup</h2><div class="row"><button class="btn grow" data-a="bkexp">Copia backup</button><button class="btn grow" data-a="bkimp">Incolla backup</button></div><textarea id="bk" placeholder="Il backup (tutti i personaggi) appare qui; per ripristinare incollalo e premi «Incolla backup»" style="margin-top:8px;min-height:70px"></textarea><div class="note" style="margin-top:6px">Fai un backup dopo ogni livello: i dati stanno nel browser e possono sparire se pulisci i dati del sito.</div></div>`;
+  ${backupCard()}`;
   return h};
 
 /* ============ PF ============ */
@@ -5819,8 +5819,11 @@ function seasonAt(d){const m=LS.get('dnd_season','auto');if(m==='off')return nul
   return best}
 const seasonNow=()=>seasonAt(new Date());
 const fxOn=()=>LS.get('dnd_fx','on')!=='off';
+const redMot=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
+const fxForce=()=>LS.get('dnd_fxforce','no')==='si';
+const fxVisible=()=>fxOn()&&(!redMot()||fxForce());
 function buildFx(k){let f=document.getElementById('fx');if(!f){f=document.createElement('div');f.id='fx';f.setAttribute('aria-hidden','true');document.body.appendChild(f)}
-  const key=(k&&fxOn())?k:'';if(f.dataset.k===key)return;f.dataset.k=key;f.innerHTML='';if(!key)return;
+  f.className=(redMot()&&!fxForce())?'off':'';const key=(k&&fxOn())?k:'';if(f.dataset.k===key)return;f.dataset.k=key;f.innerHTML='';if(!key)return;
   const s=SEASONS[k];let h='';const n=14;
   const mk=(list,up)=>{for(let i=0;i<n/(s.fall&&s.rise?2:1);i++){const c=list[i%list.length],sz=10+Math.random()*12,dur=10+Math.random()*10;
     h+=`<span class="fxp ${up?'up':'dn'}" style="left:${(Math.random()*96).toFixed(1)}%;font-size:${sz.toFixed(0)}px;animation-duration:${dur.toFixed(1)}s;animation-delay:-${(Math.random()*dur).toFixed(1)}s;--dx:${(Math.random()*60-30).toFixed(0)}px;--rt:${(Math.random()*360-180).toFixed(0)}deg">${c}</span>`}};
@@ -5841,14 +5844,15 @@ function seasonRow(){const m=LS.get('dnd_season','auto'),k=seasonNow(),on=m!=='o
   return `<div class="sub" style="margin-top:12px">Tema stagionale</div>
   <div class="row" style="gap:6px;flex-wrap:wrap">${chip('seasontog',{},on?'✅ Tema stagionale acceso':'⛔ Tema stagionale spento',on)}${chip('fxtog',{},fxOn()?'✨ Effetti animati: sì':'✨ Effetti animati: no',fxOn())}</div>
   <div class="sub" style="margin-top:8px">Festa (automatica in base alla data, oppure forzata)</div>${sel('data-season="1"',[['auto','Automatico'],...Object.keys(SEASONS).map(x=>[x,'Forza: '+SEASONS[x].n+' '+SEASONS[x].ic])],m==='off'?'auto':m)}
-  <div class="note" style="margin-top:4px">${k?`Ora attivo: ${SEASONS[k].n} ${SEASONS[k].ic}. Decora il tappeto dei dadi e il titolo${fxOn()?', con piccoli effetti animati sulla scheda':''}.`:(on?'Oggi nessuna festa: il tema si accende da solo alla prossima.':'Spento.')}</div>`}
+  ${redMot()&&fxOn()?`<div class="dec" style="margin-top:8px">⚠ Il telefono ha attivo <b>"rimuovi/riduci animazioni"</b> (Impostazioni → Accessibilità): per questo non vedi neve e lucine. Puoi spegnerlo, oppure forzare gli effetti qui:<div class="row" style="margin-top:6px">${chip('fxforcetog',{},fxForce()?'Forzati: sì':'Forza gli effetti',fxForce())}</div></div>`:''}<div class="note" style="margin-top:4px">${k?`Ora attivo: ${SEASONS[k].n} ${SEASONS[k].ic}. Decora il tappeto dei dadi e il titolo${fxVisible()?', con effetti animati sulla scheda':''}. Oggi: ${new Date().toLocaleDateString('it-IT')}.`:(on?'Oggi nessuna festa: il tema si accende da solo alla prossima.':'Spento.')}</div>`}
 Object.assign(ACT,{
  seasontog(){const m=LS.get('dnd_season','auto');LS.set('dnd_season',m==='off'?'auto':'off');applyTheme();render()},
+ fxforcetog(){LS.set('dnd_fxforce',fxForce()?'no':'si');applyTheme();render()},
  fxtog(){LS.set('dnd_fx',fxOn()?'off':'on');applyTheme();render()}});
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.season){LS.set('dnd_season',t.value);applyTheme();render()}});
 
 /* ============ BACKUP E AGGIORNAMENTI ============ */
-const APPV='v48 · 15 dic 2026';
+const APPV='v49 · 17 dic 2026';
 const BK_KEY='dnd_backups';
 let BKPEND=null;
 const bkSnap=()=>({app:'compagno-dnd',v:1,date:new Date().toISOString(),cur:STORE.cur,chars:JSON.parse(JSON.stringify(STORE.chars))});
