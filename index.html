@@ -5881,7 +5881,7 @@ Object.assign(ACT,{
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.season){LS.set('dnd_season',t.value);applyTheme();render()}});
 
 /* ============ BACKUP E AGGIORNAMENTI ============ */
-const APPV='v52 · 17 dic 2026';
+const APPV='v53 · 18 dic 2026';
 const BK_KEY='dnd_backups';
 let BKPEND=null;
 const bkSnap=()=>({app:'compagno-dnd',v:1,date:new Date().toISOString(),cur:STORE.cur,chars:JSON.parse(JSON.stringify(STORE.chars))});
@@ -5989,8 +5989,8 @@ let MENU=false,DT=[],DV=null,ROLLING=false,RTMR=null,STAGE=false,DW=null;
 const DICE=[4,6,8,10,12,20,100];
 const DSHAPE={4:'<polygon points="50,8 95,88 5,88"/>',6:'<rect x="12" y="12" width="76" height="76" rx="9"/>',8:'<polygon points="50,4 93,50 50,96 7,50"/>',10:'<polygon points="50,4 92,38 50,96 8,38"/>',12:'<polygon points="50,5 95,38 78,92 22,92 5,38"/>',20:'<polygon points="50,4 91,27 91,73 50,96 9,73 9,27"/>',100:'<polygon points="DEC"/>'.replace('DEC','50,5 76,14 93,36 93,64 76,86 50,95 24,86 7,64 7,36 24,14')};
 const DFAC={4:'<path d="M50 8V62M5 88L50 62L95 88"/>',6:'<path d="M12 12L30 30M88 12L70 30M12 88L30 70M88 88L70 70"/><rect x="30" y="30" width="40" height="40"/>',8:'<path d="M7 50H93M50 4V96M50 4L28 50L50 96L72 50Z"/>',10:'<path d="M50 4V96M8 38L50 64L92 38M50 4L28 50L50 96"/>',12:'<path d="M50 5L50 30M95 38L72 44M78 92L66 68M22 92L34 68M5 38L28 44"/><polygon points="50,30 72,44 66,68 34,68 28,44"/>',20:'<path d="M50 4L50 30M91 27L72 44M91 73L72 66M50 96L50 70M9 73L28 66M9 27L28 44"/><polygon points="50,28 74,70 26,70"/>',100:'<path d="M50 5L50 22M91 20L76 32M91 80L76 68M50 95L50 78M9 80L24 68M9 20L24 32"/><circle cx="50" cy="50" r="26"/>'};
-function dieSvg(f,txt,sz,cls){const real=/rolled|thr/.test(cls||'');const ty=f===4?70:54;const fs=String(txt).length>2?(f===100?24:30):(String(txt).length>1?34:40);
-  return `<svg class="die ${cls||''}" width="${sz}" height="${sz}" viewBox="0 0 100 100" aria-hidden="true"><g fill="${real?'#2a2118':'#1b1713'}" stroke="currentColor" stroke-width="5" stroke-linejoin="round">${DSHAPE[f]}</g>${real?`<g fill="none" stroke="currentColor" stroke-width="2" stroke-opacity=".55" stroke-linejoin="round">${DFAC[f]}</g>`:''}<text x="50" y="${ty}" text-anchor="middle" dominant-baseline="middle" font-size="${fs}" font-weight="800" fill="${real?'#fff':'currentColor'}" ${real?'stroke="#000" stroke-width="3" paint-order="stroke"':''} font-family="system-ui,sans-serif">${txt}</text></svg>`}
+function dieSvg(f,txt,sz,cls){const real=/rolled|thr/.test(cls||'');const fac=real||/bface/.test(cls||'');const ty=f===4?70:54;const fs=String(txt).length>2?(f===100?24:30):(String(txt).length>1?34:40);
+  return `<svg class="die ${cls||''}" width="${sz}" height="${sz}" viewBox="0 0 100 100" aria-hidden="true"><g fill="${real?'#2a2118':'#1b1713'}" stroke="currentColor" stroke-width="5" stroke-linejoin="round">${DSHAPE[f]}</g>${fac?`<g fill="none" stroke="currentColor" stroke-width="2" stroke-opacity=".55" stroke-linejoin="round">${DFAC[f]}</g>`:''}<text x="50" y="${ty}" text-anchor="middle" dominant-baseline="middle" font-size="${fs}" font-weight="800" fill="${real?'#fff':'currentColor'}" ${real?'stroke="#000" stroke-width="3" paint-order="stroke"':''} font-family="system-ui,sans-serif">${txt}</text></svg>`}
 function renderMenu(){
   const m=$('#menu');if(!m)return;
   m.classList.toggle('open',MENU);
@@ -6002,7 +6002,7 @@ function renderMenu(){
   const det=DV?Object.keys(grp).map(Number).sort((a,b)=>a-b).map(f=>grp[f].length+'d'+f+' ['+grp[f].join(', ')+']').join(' + '):'';
   m.innerHTML=`<div class="mg1">${TABS.slice(6).map(t=>`<button class="${t[0]===TAB?'on':''}" data-a="tab" data-t="${t[0]}"><span>${t[1]}</span>${t[2]}</button>`).join('')}</div>
   <h3>Tira i dadi</h3>
-  <div class="dg">${DICE.map(f=>`<button data-a="dadd" data-f="${f}" aria-label="d${f}">${dieSvg(f,f===100?'d%':'d'+f,58)}</button>`).join('')}</div>
+  <div class="dg">${DICE.map(f=>`<button data-a="dadd" data-f="${f}" aria-label="d${f}">${dieSvg(f,f===100?'d%':'d'+f,58,'bface')}</button>`).join('')}</div>
   <div class="tray ${ROLLING&&!STAGE?'rolling':''}">${n?DT.map((f,i)=>`<button data-a="drem" data-i="${i}" aria-label="Togli d${f}" ${ROLLING&&!STAGE?`class="thr" style="--dx:${Math.round((Math.random()-.5)*90)}px;--dy:${-30-Math.round(Math.random()*40)}px;--r:${(Math.random()<.5?-1:1)*(540+Math.round(Math.random()*360))}deg;animation-delay:${i*70}ms"`:''}>${dieSvg(f,ROLLING&&!STAGE?1+Math.floor(Math.random()*f):(DV&&!ROLLING?DV[i]:f),ROLLING&&!STAGE?46:40,ROLLING&&!STAGE?'thr':(DV&&!ROLLING?'rolled':''))}</button>`).join(''):'<span class="hint">Tocca i dadi per aggiungerli</span>'}</div>
   ${n&&!DV&&!ROLLING?'<div class="hint2">Tocca un dado qui sopra per toglierlo</div>':''}
   <div class="dact"><button data-a="dclr">Azzera</button><button class="go" data-a="droll" ${ROLLING?'disabled':''}>🎲 Tira!${n?' ('+n+')':''}</button></div>
